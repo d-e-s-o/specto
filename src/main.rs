@@ -1,4 +1,4 @@
-// Copyright (C) 2018-2025 Daniel Mueller <deso@posteo.net>
+// Copyright (C) 2018-2026 Daniel Mueller <deso@posteo.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #![allow(clippy::let_and_return)]
@@ -14,12 +14,12 @@ mod util;
 mod watched;
 
 use std::ffi::OsStr;
+use std::ffi::OsString;
 use std::io::ErrorKind;
 use std::mem::forget;
 use std::mem::replace;
 use std::ops::BitOr;
 use std::ops::BitOrAssign;
-use std::ops::Deref as _;
 use std::os::unix::process::ExitStatusExt;
 use std::process::ExitStatus;
 use std::sync::Arc;
@@ -54,6 +54,21 @@ use crate::watched::PollData;
 use crate::watched::Streams;
 use crate::watched::Watched;
 
+/// Concatenate a command and its arguments into a single string.
+fn concat_command<C, A, S>(command: C, args: A) -> OsString
+where
+  C: AsRef<OsStr>,
+  A: IntoIterator<Item = S>,
+  S: AsRef<OsStr>,
+{
+  args
+    .into_iter()
+    .fold(command.as_ref().to_os_string(), |mut cmd, arg| {
+      cmd.push(OsStr::new(" "));
+      cmd.push(arg.as_ref());
+      cmd
+    })
+}
 
 /// Format a command with the given list of arguments as a string.
 fn format_command<C, A, S>(command: C, args: A) -> String
@@ -62,14 +77,7 @@ where
   A: IntoIterator<Item = S>,
   S: AsRef<OsStr>,
 {
-  args.into_iter().fold(
-    command.as_ref().to_string_lossy().into_owned(),
-    |mut cmd, arg| {
-      cmd += " ";
-      cmd += arg.as_ref().to_string_lossy().deref();
-      cmd
-    },
-  )
+  concat_command(command, args).to_string_lossy().to_string()
 }
 
 
