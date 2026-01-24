@@ -1,4 +1,4 @@
-// Copyright (C) 2025 Daniel Mueller <deso@posteo.net>
+// Copyright (C) 2025-2026 Daniel Mueller <deso@posteo.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::os::fd::IntoRawFd as _;
@@ -76,7 +76,7 @@ extern "C" fn sigterm_handler(signum: c_int) {
 pub(crate) fn sigterm_events() -> Result<pipe::Receiver> {
   let (sender, receiver) = pipe::new().context("failed to create pipe for SIGTERM signals")?;
   let () = SIGTERM_FD.set_sender(sender);
-  let rc = unsafe { signal(SIGTERM, sigterm_handler as size_t) };
+  let rc = unsafe { signal(SIGTERM, sigterm_handler as *const () as size_t) };
   let () = check(rc, SIG_ERR).context("failed to register SIGTERM handler")?;
   Ok(receiver)
 }
@@ -92,7 +92,7 @@ extern "C" fn sigint_handler(signum: c_int) {
 pub(crate) fn sigint_events() -> Result<pipe::Receiver> {
   let (sender, receiver) = pipe::new().context("failed to create pipe for SIGINT signals")?;
   let () = SIGINT_FD.set_sender(sender);
-  let rc = unsafe { signal(SIGINT, sigint_handler as size_t) };
+  let rc = unsafe { signal(SIGINT, sigint_handler as *const () as size_t) };
   let () = check(rc, SIG_ERR).context("failed to register SIGINT handler")?;
   Ok(receiver)
 }
@@ -108,7 +108,7 @@ extern "C" fn sigchld_handler(signum: c_int) {
 pub(crate) fn sigchld_events() -> Result<pipe::Receiver> {
   let (sender, receiver) = pipe::new().context("failed to create pipe for SIGCHLD events")?;
   let () = SIGCHLD_FD.set_sender(sender);
-  let rc = unsafe { signal(SIGCHLD, sigchld_handler as size_t) };
+  let rc = unsafe { signal(SIGCHLD, sigchld_handler as *const () as size_t) };
   let () = check(rc, SIG_ERR).context("failed to register SIGCHLD handler")?;
   Ok(receiver)
 }
