@@ -18,7 +18,7 @@ incremental = false
 
 [build-dependencies]
 anyhow = { version = "1.0", default-features = false, features = ["std"] }
-grev = { version = "0.1.3", default-features = false }
+grev = { version = "0.2.0", default-features = false }
 
 [dependencies]
 anyhow = { version = "1.0", default-features = false, features = ["std"] }
